@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friends Baseball Tracker - FBT</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .app-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: #667eea;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            background: #f5f5f5;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+            color: #666;
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: #efefef;
+        }
+
+        .content {
+            display: none;
+        }
+
+        .content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .card-subtitle {
+            font-size: 14px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .stat {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 3px solid #667eea;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+            text-transform: uppercase;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ff5252;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .stats-display {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stats-display .stat {
+            border-left: none;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stats-display {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>🔥 Friends Baseball Tracker</h1>
+            <p>Track your friends' baseball stats in real-time</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('feed')">Feed</button>
+            <button class="tab-btn" onclick="switchTab('add')">Add Player</button>
+            <button class="tab-btn" onclick="switchTab('settings')">Settings</button>
+        </div>
+
+        <!-- FEED TAB -->
+        <div id="feed" class="content active">
+            <div id="playersList"></div>
+        </div>
+
+        <!-- ADD PLAYER TAB -->
+        <div id="add" class="content">
+            <div class="card">
+                <h2 class="card-title">Add a Player</h2>
+                <form id="addPlayerForm">
+                    <div class="form-group">
+                        <label>Player Name *</label>
+                        <input type="text" id="playerName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Position *</label>
+                        <input type="text" id="playerPosition" placeholder="e.g., RHP, 1B, OF" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>School *</label>
+                        <input type="text" id="playerSchool" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Player Type *</label>
+                        <select id="playerType" required>
+                            <option value="">Select one...</option>
+                            <option value="pitcher">Pitcher</option>
+                            <option value="hitter">Hitter</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Add Player</button>
+                </form>
+            </div>
+
+            <div style="margin-top: 30px; padding: 20px; background: white; border-radius: 12px; border-left: 4px solid #667eea;">
+                <h3 style="margin-bottom: 10px; color: #333;">💡 Quick Start</h3>
+                <p style="font-size: 14px; color: #666; line-height: 1.6;">
+                    Add your friends and their stats. The app will save everything locally on your device. 
+                    Stats update as the season progresses!
+                </p>
+            </div>
+        </div>
+
+        <!-- SETTINGS TAB -->
+        <div id="settings" class="content">
+            <div class="card">
+                <h2 class="card-title">Settings</h2>
+                
+                <div style="margin-bottom: 20px;">
+                    <h3 style="font-size: 16px; color: #333; margin-bottom: 10px;">Total Players</h3>
+                    <p style="font-size: 28px; color: #667eea; font-weight: bold;" id="playerCount">0</p>
+                </div>
+
+                <div style="padding: 15px; background: #f9f9f9; border-radius: 8px; margin-bottom: 20px;">
+                    <h3 style="font-size: 14px; color: #333; margin-bottom: 8px;">📊 Data Storage</h3>
+                    <p style="font-size: 13px; color: #666;">All your player data is saved locally in your browser. It won't be lost unless you clear your browser data.</p>
+                </div>
+
+                <button class="btn btn-danger" onclick="clearAllData()">Clear All Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DETAIL MODAL -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <h2 class="modal-title" id="modalPlayerName"></h2>
+            <p id="modalPlayerInfo" style="color: #666; margin-bottom: 20px;"></p>
+            
+            <h3 style="font-size: 16px; color: #333; margin-bottom: 15px;">2026 Season Stats</h3>
+            <div class="stats-display" id="modalStats"></div>
+
+            <button class="btn btn-primary" onclick="editPlayer(currentPlayerId)" style="margin-bottom: 10px;">Edit Stats</button>
+            <button class="btn btn-danger" onclick="deletePlayer(currentPlayerId)">Delete Player</button>
+        </div>
+    </div>
+
+    <!-- EDIT MODAL -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeEditModal()">✕</button>
+            <h2 class="modal-title">Edit Stats</h2>
+            <form id="editForm" onsubmit="saveStats(event)">
+                <div id="editFormFields"></div>
+                <button type="submit" class="btn btn-primary" style="margin-top: 20px;">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Initialize app
+        let players = JSON.parse(localStorage.getItem('fbPlayers')) || [];
+        let currentPlayerId = null;
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'feed') renderFeed();
+            if (tabName === 'settings') updatePlayerCount();
+        }
+
+        function renderFeed() {
+            const container = document.getElementById('playersList');
+            
+            if (players.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⚾</div>
+                        <h3 style="color: #333; margin-bottom: 8px;">No players yet</h3>
+                        <p style="color: #999; margin-bottom: 20px;">Start by adding your friends to track their stats</p>
+                        <button class="btn btn-primary" onclick="switchTab('add')">Add First Player</button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = players.map(player => `
+                <div class="card" onclick="viewPlayerDetail('${player.id}')">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">${player.name}</div>
+                            <div class="card-subtitle">${player.position} • ${player.school}</div>
+                        </div>
+                        <div class="badge">${player.type === 'pitcher' ? '⚾ P' : '🏏 H'}</div>
+                    </div>
+                    <div class="stats-grid">
+                        ${Object.entries(player.stats).slice(0, 4).map(([key, value]) => `
+                            <div class="stat">
+                                <div class="stat-value">${value}</div>
+                                <div class="stat-label">${key}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function viewPlayerDetail(playerId) {
+            currentPlayerId = playerId;
+            const player = players.find(p => p.id === playerId);
+            
+            document.getElementById('modalPlayerName').textContent = player.name;
+            document.getElementById('modalPlayerInfo').textContent = `${player.position} • ${player.school}`;
+            
+            const statsHtml = Object.entries(player.stats).map(([key, value]) => `
+                <div class="stat">
+                    <div class="stat-value">${value}</div>
+                    <div class="stat-label">${key}</div>
+                </div>
+            `).join('');
+            
+            document.getElementById('modalStats').innerHTML = statsHtml;
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+
+        function editPlayer(playerId) {
+            const player = players.find(p => p.id === playerId);
+            const fieldsHtml = Object.keys(player.stats).map(stat => `
+                <div class="form-group">
+                    <label>${stat}</label>
+                    <input type="text" name="${stat}" value="${player.stats[stat]}" required>
+                </div>
+            `).join('');
+            
+            document.getElementById('editFormFields').innerHTML = fieldsHtml;
+            document.getElementById('detailModal').classList.remove('active');
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        function saveStats(e) {
+            e.preventDefault();
+            const formData = new FormData(document.getElementById('editForm'));
+            const player = players.find(p => p.id === currentPlayerId);
+            
+            for (let [key, value] of formData) {
+                player.stats[key] = value;
+            }
+            
+            localStorage.setItem('fbPlayers', JSON.stringify(players));
+            closeEditModal();
+            renderFeed();
+        }
+
+        function deletePlayer(playerId) {
+            if (confirm('Are you sure? This cannot be undone.')) {
+                players = players.filter(p => p.id !== playerId);
+                localStorage.setItem('fbPlayers', JSON.stringify(players));
+                closeModal();
+                renderFeed();
+            }
+        }
+
+        function updatePlayerCount() {
+            document.getElementById('playerCount').textContent = players.length;
+        }
+
+        function clearAllData() {
+            if (confirm('Delete ALL player data? This cannot be undone.')) {
+                players = [];
+                localStorage.removeItem('fbPlayers');
+                renderFeed();
+                updatePlayerCount();
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('addPlayerForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const pitcher = document.getElementById('playerType').value === 'pitcher';
+            const newPlayer = {
+                id: Date.now().toString(),
+                name: document.getElementById('playerName').value,
+                position: document.getElementById('playerPosition').value,
+                school: document.getElementById('playerSchool').value,
+                type: document.getElementById('playerType').value,
+                stats: pitcher ? {
+                    'G': '0', 'GS': '0', 'IP': '0.0', 'K': '0', 'ERA': '—', 'W-L': '0-0'
+                } : {
+                    'AVG': '.000', 'H': '0', 'AB': '0', 'R': '0', 'RBI': '0', 'HR': '0'
+                }
+            };
+            
+            players.push(newPlayer);
+            localStorage.setItem('fbPlayers', JSON.stringify(players));
+            
+            document.getElementById('addPlayerForm').reset();
+            alert('✅ Player added!');
+            switchTab('feed');
+        });
+
+        // Initial render
+        renderFeed();
+    </script>
+</body>
+</html>
